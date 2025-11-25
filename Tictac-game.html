@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scored Classic Tic-Tac-Toe</title>
+    <style>
+        /* --- CSS Styling --- */
+
+        :root {
+            --bg-color: #e6f7ff; 
+            --board-bg: #ffffff;
+            --cell-border: #007bff; 
+            --player-x-color: #dc3545; 
+            --player-o-color: #007bff; 
+            --hover-color: #f0f8ff; 
+            --text-color: #343a40; 
+            --winning-color: #28a745; 
+            --button-primary: #007bff;
+            --button-hover: #0056b3;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: var(--bg-color);
+            font-family: 'Arial', sans-serif;
+            color: var(--text-color);
+            padding: 10px;
+            box-sizing: border-box;
+        }
+
+        #game-container {
+            background-color: var(--board-bg);
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            padding: 20px;
+            text-align: center;
+            width: 100%;
+            max-width: 400px;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            color: var(--text-color);
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        /* --- Score Tracker Styling --- */
+        #score-tracker {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            margin-bottom: 20px;
+            font-size: 1.2em;
+            font-weight: bold;
+            padding: 10px 0;
+            border-bottom: 2px solid #ddd;
+        }
+
+        #score-x { color: var(--player-x-color); }
+        #score-o { color: var(--player-o-color); }
+
+        /* --- Setup Screen Styling (Unchanged) --- */
+        #setup-screen {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .selection-group {
+            margin-bottom: 15px;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            background-color: #f8f9fa;
+        }
+        
+        .selection-group h3 {
+            margin-top: 0;
+            color: var(--button-primary);
+        }
+
+        .selection-button {
+            padding: 10px 15px;
+            margin: 5px;
+            font-size: 1.1em;
+            cursor: pointer;
+            border: none;
+            border-radius: 5px;
+            background-color: var(--button-primary);
+            color: white;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        .selection-button:hover:not(.selected) {
+            background-color: var(--button-hover);
+            transform: translateY(-1px);
+        }
+
+        .selection-button.selected {
+            background-color: var(--winning-color);
+            border: 2px solid white;
+            box-shadow: 0 0 5px rgba(0, 0, 0, 0.3);
+        }
+
+        #start-button {
+            padding: 15px 30px;
+            font-size: 1.2em;
+            background-color: var(--winning-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        #start-button:hover {
+            background-color: #1e7e34;
+        }
+
+        /* --- Game Area Styling --- */
+        #game-area {
+            display: none; 
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        #status-display {
+            font-size: 1.5em;
+            font-weight: bold;
+            min-height: 1.5em;
+            color: var(--text-color);
+        }
+
+        #game-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 5px; 
+            width: 300px; 
+            height: 300px; 
+            border: 3px solid var(--cell-border);
+            background-color: var(--cell-border);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .cell {
+            background-color: var(--board-bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 4em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.1s;
+        }
+
+        .cell:hover:empty {
+            background-color: var(--hover-color);
+        }
+
+        .cell.x {
+            color: var(--player-x-color);
+        }
+
+        .cell.o {
+            color: var(--player-o-color);
+        }
+
+        .cell.winning-cell {
+            background-color: var(--winning-color);
+            color: white;
+        }
+        
+        /* --- Game Over Modal --- */
+        #game-over-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: none; 
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .modal-content h2 {
+            margin-top: 0;
+            color: var(--text-color);
+        }
+
+        .modal-buttons button {
+            padding: 10px 15px;
+            margin: 5px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            font-weight: bold;
+        }
+
+        #play-again-button {
+            background-color: var(--winning-color);
+            color: white;
+        }
+        
+        #play-again-button:hover {
+            background-color: #1e7e34;
+        }
+
+        #new-settings-button {
+            background-color: var(--button-primary);
+            color: white;
+        }
+        
+        #new-settings-button:hover {
+            background-color: var(--button-hover);
+        }
+
+
+        /* Responsive adjustments for smaller screens */
+        @media (max-width: 350px) {
+            #game-board {
+                width: 250px; 
+                height: 250px; 
+            }
+            .cell {
+                font-size: 3em;
+            }
+            #game-container {
+                padding: 15px;
+            }
+            #score-tracker {
+                font-size: 1.1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <h1>Classic Tic-Tac-Toe</h1>
+        
+        <div id="setup-screen">
+            <div class="selection-group">
+                <h3>Select Game Mode</h3>
+                <button class="selection-button" data-mode="PVP">2 Players (Human vs Human)</button>
+                <button class="selection-button" data-mode="PVE">1 Player (Human vs Computer)</button>
+                <input type="hidden" id="selected-mode">
+            </div>
+
+            <div class="selection-group">
+                <h3>Select Your Marker</h3>
+                <button class="selection-button" data-marker="X">Play as X</button>
+                <button class="selection-button" data-marker="O">Play as O</button>
+                <input type="hidden" id="selected-marker">
+            </div>
+            
+            <button id="start-button" disabled>Start Match</button>
+        </div>
+
+        <div id="game-area">
+            <div id="score-tracker">
+                <span id="score-x">X: 0</span>
+                <span id="score-o">O: 0</span>
+            </div>
+            <div id="status-display"></div>
+            <div id="game-board">
+                <div class="cell" data-index="0"></div>
+                <div class="cell" data-index="1"></div>
+                <div class="cell" data-index="2"></div>
+                <div class="cell" data-index="3"></div>
+                <div class="cell" data-index="4"></div>
+                <div class="cell" data-index="5"></div>
+                <div class="cell" data-index="6"></div>
+                <div class="cell" data-index="7"></div>
+                <div class="cell" data-index="8"></div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="game-over-overlay">
+        <div class="modal-content">
+            <h2 id="modal-result"></h2>
+            <div class="modal-buttons">
+                <button id="play-again-button">Play Another Round</button>
+                <button id="new-settings-button">Change Settings</button>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        // --- DOM Elements ---
+        const setupScreen = document.getElementById('setup-screen');
+        const gameArea = document.getElementById('game-area');
+        const statusDisplay = document.getElementById('status-display');
+        const scoreXDisplay = document.getElementById('score-x');
+        const scoreODisplay = document.getElementById('score-o');
+        const gameOverOverlay = document.getElementById('game-over-overlay');
+        const modalResult = document.getElementById('modal-result');
+        const playAgainButton = document.getElementById('play-again-button');
+        const newSettingsButton = document.getElementById('new-settings-button');
+        const startButton = document.getElementById('start-button');
+        const cells = document.querySelectorAll('.cell');
+        
+        // --- Game State Variables ---
+        let board = ["", "", "", "", "", "", "", "", ""];
+        let currentPlayer = "X";
+        let gameActive = false;
+        let gameMode = null; 
+        let humanMarker = null; 
+        let aiMarker = null; 
+        let scores = { 'X': 0, 'O': 0 }; // NEW: Score tracking
+
+        const winningConditions = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8],
+            [0, 3, 6], [1, 4, 7], [2, 5, 8],
+            [0, 4, 8], [2, 4, 6]
+        ];
+
+        // --- Setup Logic ---
+        document.querySelectorAll('.selection-button[data-mode]').forEach(button => {
+            button.addEventListener('click', (e) => {
+                document.querySelectorAll('.selection-button[data-mode]').forEach(b => b.classList.remove('selected'));
+                e.target.classList.add('selected');
+                document.getElementById('selected-mode').value = e.target.dataset.mode;
+                checkStartButton();
+            });
+        });
+
+        document.querySelectorAll('.selection-button[data-marker]').forEach(button => {
+            button.addEventListener('click', (e) => {
+                document.querySelectorAll('.selection-button[data-marker]').forEach(b => b.classList.remove('selected'));
+                e.target.classList.add('selected');
+                document.getElementById('selected-marker').value = e.target.dataset.marker;
+                checkStartButton();
+            });
+        });
+
+        function checkStartButton() {
+            const mode = document.getElementById('selected-mode').value;
+            const marker = document.getElementById('selected-marker').value;
+            startButton.disabled = !(mode && marker);
+        }
+
+        startButton.addEventListener('click', () => {
+            gameMode = document.getElementById('selected-mode').value;
+            humanMarker = document.getElementById('selected-marker').value;
+            aiMarker = (humanMarker === 'X') ? 'O' : 'X';
+            
+            // Reset scores for a new match
+            scores = { 'X': 0, 'O': 0 }; 
+            updateScoreDisplay();
+
+            setupScreen.style.display = 'none';
+            gameArea.style.display = 'flex';
+            initializeGame();
+        });
+
+        // --- Game Core Functions ---
+        
+        // NEW: Resets the board without changing mode or resetting score
+        function resetBoardOnly() {
+            board = ["", "", "", "", "", "", "", "", ""];
+            currentPlayer = "X";
+            gameActive = true;
+
+            cells.forEach(cell => {
+                cell.textContent = "";
+                cell.classList.remove('x', 'o', 'winning-cell');
+                cell.addEventListener('click', handleCellClick, { once: true });
+            });
+
+            updateStatus(`Player ${currentPlayer}'s Turn`);
+            gameOverOverlay.style.display = 'none';
+
+            // Check if AI needs to start the new round
+            if (gameMode === 'PVE' && currentPlayer === aiMarker) {
+                setTimeout(handleAIMove, 500); 
+            }
+        }
+
+        function initializeGame() {
+            resetBoardOnly(); // Use the reset function to start
+        }
+
+        function updateScoreDisplay() {
+            scoreXDisplay.textContent = `X: ${scores['X']}`;
+            scoreODisplay.textContent = `O: ${scores['O']}`;
+        }
+
+        function updateStatus(message) {
+            statusDisplay.textContent = message;
+        }
+
+        function handleCellClick(event) {
+            const clickedCell = event.target;
+            const clickedCellIndex = parseInt(clickedCell.dataset.index);
+
+            if (!gameActive || board[clickedCellIndex] !== "") {
+                if (board[clickedCellIndex] === "") clickedCell.addEventListener('click', handleCellClick, { once: true });
+                return;
+            }
+
+            makeMove(clickedCellIndex);
+            
+            if (gameActive && gameMode === 'PVE' && currentPlayer === aiMarker) {
+                setTimeout(handleAIMove, 500);
+            }
+        }
+
+        function makeMove(index) {
+            const clickedCell = cells[index];
+            
+            board[index] = currentPlayer;
+            clickedCell.textContent = currentPlayer;
+            clickedCell.classList.add(currentPlayer.toLowerCase());
+            
+            clickedCell.removeEventListener('click', handleCellClick); 
+
+            handleResultValidation();
+        }
+
+        function handleResultValidation() {
+            let roundWon = false;
+            let winningCells = [];
+
+            for (let i = 0; i < winningConditions.length; i++) {
+                const winCondition = winningConditions[i];
+                const a = board[winCondition[0]];
+                const b = board[winCondition[1]];
+                const c = board[winCondition[2]];
+
+                if (a === "" || b === "" || c === "") {
+                    continue;
+                }
+                
+                if (a === b && b === c) {
+                    roundWon = true;
+                    winningCells = winCondition;
+                    break;
+                }
+            }
+
+            if (roundWon) {
+                gameActive = false;
+                winningCells.forEach(index => cells[index].classList.add('winning-cell'));
+                scores[currentPlayer]++; // NEW: Increment score
+                updateScoreDisplay(); // NEW: Update display
+                showGameOver(`Player ${currentPlayer} Wins the Round!`);
+                return;
+            }
+
+            if (!board.includes("")) {
+                gameActive = false;
+                showGameOver("It's a Draw!");
+                return;
+            }
+            
+            switchPlayer();
+        }
+
+        function switchPlayer() {
+            currentPlayer = currentPlayer === "X" ? "O" : "X";
+            updateStatus(`Player ${currentPlayer}'s Turn`);
+        }
+
+        // --- AI Logic (Unchanged from previous version) ---
+        function handleAIMove() {
+            if (!gameActive) return;
+
+            const move = getBestMove();
+            if (move !== null) {
+                makeMove(move);
+            }
+        }
+
+        function getBestMove() {
+            let availableMoves = board.map((val, index) => val === "" ? index : null).filter(val => val !== null);
+
+            // 1. Check for a winning move
+            for (let i of availableMoves) {
+                board[i] = aiMarker;
+                if (checkWin(board, aiMarker)) {
+                    board[i] = ""; 
+                    return i;
+                }
+                board[i] = ""; 
+            }
+
+            // 2. Check for a blocking move
+            for (let i of availableMoves) {
+                board[i] = humanMarker;
+                if (checkWin(board, humanMarker)) {
+                    board[i] = ""; 
+                    return i;
+                }
+                board[i] = ""; 
+            }
+
+            // 3. Take the center
+            if (availableMoves.includes(4)) return 4;
+
+            // 4. Take a random corner
+            const corners = [0, 2, 6, 8].filter(i => availableMoves.includes(i));
+            if (corners.length > 0) return corners[Math.floor(Math.random() * corners.length)];
+
+            // 5. Take any available side
+            if (availableMoves.length > 0) return availableMoves[Math.floor(Math.random() * availableMoves.length)];
+
+            return null; 
+        }
+
+        function checkWin(currentBoard, player) {
+            for (let condition of winningConditions) {
+                if (currentBoard[condition[0]] === player &&
+                    currentBoard[condition[1]] === player &&
+                    currentBoard[condition[2]] === player) {
+                    return true;
+                }
+            }
+            return false;
+        }
+        
+        // --- Game Over Modal & Button Handlers ---
+        function showGameOver(message) {
+            modalResult.textContent = message;
+            gameOverOverlay.style.display = 'flex';
+        }
+
+        // NEW: Play Again (same settings, continued score)
+        playAgainButton.addEventListener('click', () => {
+            resetBoardOnly();
+        });
+
+        // NEW: Change Settings (reset everything)
+        newSettingsButton.addEventListener('click', () => {
+            // Reset setup screen selections
+            document.getElementById('selected-mode').value = '';
+            document.getElementById('selected-marker').value = '';
+            document.querySelectorAll('.selection-button').forEach(b => b.classList.remove('selected'));
+            startButton.disabled = true;
+
+            // Show setup, hide game
+            setupScreen.style.display = 'flex';
+            gameArea.style.display = 'none';
+            gameOverOverlay.style.display = 'none';
+            
+            // Re-initialize game state variables and scores
+            gameActive = false;
+            gameMode = null;
+            humanMarker = null;
+            aiMarker = null;
+            scores = { 'X': 0, 'O': 0 };
+            updateScoreDisplay();
+        });
+
+        // Initialize setup view on load
+        checkStartButton();
+    </script>
+</body>
+</html>
